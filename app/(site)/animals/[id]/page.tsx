@@ -1,7 +1,10 @@
 // app/(site)/animals/[id]/page.tsx
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+// Update the import path to the correct location of AnimalDetailPageClient
+import { AnimalDetailPageClient } from "./components/AnimalDetailPageClient";
 
+// Updated Dog type to match your comprehensive design
 type Dog = {
   id: number | string;
   name: string;
@@ -9,6 +12,7 @@ type Dog = {
   species: string;
   age?: string;
   description?: string;
+  description_long?: string;
   image?: string | { url?: string };
   image_url?: string;
   images?: Array<string | { url?: string }>;
@@ -36,6 +40,10 @@ type Dog = {
   special_needs?: string;
   training_notes?: string;
   playgroup_notes?: string;
+  
+  // Organization details
+  org_description?: string;
+  org_details?: string;
 };
 
 async function siteOriginFromHeaders() {
@@ -48,7 +56,7 @@ async function siteOriginFromHeaders() {
 function xanoOriginFromEnv() {
   const base = process.env.XANO_GROUP_DOGS || "";
   try {
-    return new URL(base).origin; // e.g. https://x8ki-letl-twmt.n7.xano.io
+    return new URL(base).origin;
   } catch {
     return "";
   }
@@ -67,7 +75,7 @@ function resolveImageURL(pet: Dog, fallbackOrigin: string, xanoOrigin: string) {
     pet.photo?.url;
 
   if (!raw || typeof raw !== "string") {
-    return "/placeholder.svg?height=480&width=640&query=animal-image";
+    return "https://images.pexels.com/photos/1108099/pexels-photo-1108099.jpeg";
   }
   if (raw.startsWith("//")) raw = "https:" + raw;
   if (/^https?:\/\//i.test(raw)) return raw.replace(/^http:\/\//i, "https://");
@@ -84,6 +92,7 @@ async function getAnimal(orgId: string, id: string): Promise<Dog | null> {
   const url = `${origin}/api/orgs/${encodeURIComponent(orgId)}/animals/${encodeURIComponent(id)}`;
   
   try {
+    console.log('Fetching animal from:', url);
     const res = await fetch(url, { cache: "no-store" });
 
     if (res.status === 404) return null;
@@ -102,6 +111,9 @@ async function getAnimal(orgId: string, id: string): Promise<Dog | null> {
     }
 
     const data = await res.json();
+    console.log('Received data:', data);
+    
+    // Handle different response structures from Xano
     const animal = (data && (data as any).animal) ? (data as any).animal : data;
     return (animal ?? null) as Dog | null;
   } catch (error) {
@@ -110,138 +122,53 @@ async function getAnimal(orgId: string, id: string): Promise<Dog | null> {
   }
 }
 
+// Helper function to normalize image URLs for your client component
+function normalizeAnimalImages(pet: Dog, siteOrigin: string, xanoOrigin: string): Dog {
+  const normalizedPet = { ...pet };
+
+  // Normalize the main image
+  if (normalizedPet.image_url) {
+    normalizedPet.image_url = resolveImageURL(
+      { image_url: normalizedPet.image_url } as Dog,
+      siteOrigin,
+      xanoOrigin
+    );
+  }
+
+  // Normalize the images array
+  if (normalizedPet.images && Array.isArray(normalizedPet.images)) {
+    normalizedPet.images = normalizedPet.images.map(img => {
+      if (typeof img === 'string') {
+        return resolveImageURL({ image_url: img } as Dog, siteOrigin, xanoOrigin);
+      } else if (img && typeof img === 'object' && 'url' in img) {
+        return resolveImageURL({ image_url: img.url } as Dog, siteOrigin, xanoOrigin);
+      }
+      return img;
+    });
+  }
+
+  return normalizedPet;
+}
+
 export default async function AnimalDetailPage({ params }: { params: { id: string } }) {
   const orgId = process.env.NEXT_PUBLIC_DEFAULT_ORG_ID ?? "1";
   const pet = await getAnimal(orgId, params.id);
-  if (!pet) notFound();
+  
+  if (!pet) {
+    notFound();
+  }
 
   const siteOrigin = await siteOriginFromHeaders();
   const xanoOrigin = xanoOriginFromEnv();
-  const heroImg = resolveImageURL(pet, siteOrigin, xanoOrigin);
-
-  // Define the additional fields you want to display automatically
-  const extraFields: Array<[label: string, key: keyof Dog]> = [
-    ["Color", "color"],
-    ["Size", "size"],
-    ["Intake Date", "intake_date"],
-    ["Adoption Fee", "adoption_fee"],
-    ["Microchip", "microchip"],
-    ["House Trained", "house_trained"],
-    ["Energy Level", "energy_level"],
-    ["Good with Kids", "good_with_kids"],
-    ["Good with Dogs", "good_with_dogs"],
-    ["Good with Cats", "good_with_cats"],
-    ["Special Needs", "special_needs"],
-    ["Training Notes", "training_notes"],
-    ["Playgroup Notes", "playgroup_notes"],
-  ];
+  
+  // Normalize all image URLs before passing to client component
+  const normalizedPet = normalizeAnimalImages(pet, siteOrigin, xanoOrigin);
 
   return (
-    <main className="container mx-auto px-4 py-12">
-      <div className="flex flex-col gap-8 md:flex-row">
-        {/* Left: image + thumbs */}
-        <div className="md:w-1/2">
-          <img
-            src={heroImg}
-            alt={pet.name}
-            className="w-full rounded-lg object-cover"
-            loading="lazy"
-          />
-          {Array.isArray(pet.images) && pet.images.length > 1 && (
-            <div className="mt-4 grid grid-cols-4 gap-3">
-              {pet.images.slice(0, 8).map((img, i) => {
-                const normalized = resolveImageURL(
-                  typeof img === "string" ? ({ image: img } as any) : ({ image: img } as any),
-                  siteOrigin,
-                  xanoOrigin
-                );
-                return (
-                  <img
-                    key={i}
-                    src={normalized}
-                    alt={`${pet.name} ${i + 1}`}
-                    className="h-20 w-full rounded-md object-cover"
-                    loading="lazy"
-                  />
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Right: details */}
-        <div className="md:w-1/2 space-y-6">
-          <h1 className="text-4xl font-bold">{pet.name}</h1>
-
-          <div className="text-lg text-muted-foreground">
-            {pet.species}
-            {pet.breed ? ` • ${pet.breed}` : ""}
-            {pet.litter_name ? ` • ${pet.litter_name}` : ""}
-            {pet.age ? ` • ${pet.age}` : ""}
-            {pet.gender ? ` • ${pet.gender}` : ""}
-            {pet.weight ? ` • ${pet.weight}` : ""}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2">
-            <div><span className="font-medium">Location:</span> {pet.location ?? "—"}</div>
-            <div><span className="font-medium">Status:</span> {pet.status ?? "—"}</div>
-            <div><span className="font-medium">Vaccinated:</span> {pet.vaccinated ? "Yes" : "No"}</div>
-            <div><span className="font-medium">Spayed/Neutered:</span> {pet.spayed_neutered ? "Yes" : "No"}</div>
-          </div>
-
-          {pet.description && (
-            <section className="space-y-2">
-              <h2 className="text-xl font-semibold">About {pet.name}</h2>
-              <p className="whitespace-pre-line">{pet.description}</p>
-            </section>
-          )}
-
-          {/* NEW: Additional Info Block - Auto-renders fields from Xano */}
-          {extraFields.some(([_, k]) => pet[k] !== undefined && pet[k] !== null && pet[k] !== "") && (
-            <section className="space-y-2">
-              <h2 className="text-xl font-semibold">Additional Info</h2>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {extraFields.map(([label, key]) => {
-                  const val = pet[key];
-                  if (val === undefined || val === null || val === "") return null;
-                  
-                  // Smart formatting for different data types
-                  const display = typeof val === "boolean" 
-                    ? (val ? "Yes" : "No") 
-                    : key === "intake_date" && typeof val === "string" 
-                    ? new Date(val).toLocaleDateString() 
-                    : key === "adoption_fee" && (typeof val === "number" || typeof val === "string")
-                    ? `$${val}`
-                    : String(val);
-
-                  return (
-                    <div key={String(key)} className="flex justify-between">
-                      <span className="font-medium">{label}:</span>
-                      <span>{display}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {pet.medical_notes && (
-            <section className="space-y-2">
-              <h2 className="text-xl font-semibold">Medical Notes</h2>
-              <p className="whitespace-pre-line">{pet.medical_notes}</p>
-            </section>
-          )}
-
-          <div>
-            <a
-              href={`/apply?animalId=${encodeURIComponent(String(pet.id))}`}
-              className="inline-block rounded-md bg-primary px-6 py-3 text-white hover:bg-primary/90"
-            >
-              Apply to Adopt
-            </a>
-          </div>
-        </div>
-      </div>
-    </main>
+    <AnimalDetailPageClient 
+      animal={normalizedPet} 
+      animalId={params.id}
+      orgId={orgId}
+    />
   );
 }
