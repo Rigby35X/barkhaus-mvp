@@ -15,7 +15,7 @@ export default function AdoptPage() {
   }
   return (
     <div className="container mx-auto px-4 py-12 space-y-6">
-      <EditableText id="adopt-title" as="h1" className="text-4xl font-bold">Adopt</EditableText>
+  <EditableText id="adopt-title" as="h1" className="text-4xl font-bold" defaultText="Adopt" />
       <form onSubmit={onSubmit} className="max-w-2xl space-y-4">
         <div className="grid md:grid-cols-2 gap-4">
           <div><label className="text-sm">First Name</label><Input required /></div>

@@ -33,7 +33,7 @@ export default function AdminAnimals() {
         const params = new URLSearchParams()
         if (q) params.set("q", q)
         if (speciesParam) params.set("species", speciesParam)
-        const res = await fetch(`/api/org/${orgId}/animals?` + params.toString(), {
+        const res = await fetch(`/api/orgs/${orgId}/animals?` + params.toString(), {
           ...withXanoAuth(),
           cache: "no-store",
           signal: controller.signal,

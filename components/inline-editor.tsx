@@ -22,7 +22,7 @@ export function InlineEditor() {
       if (t === 'studio:save') {
         ;(async () => {
           try {
-            const res = await fetch(`/api/org/${orgId}/pages/${state.pageSlug}/elements`, withXanoAuth({
+            const res = await fetch(`/api/orgs/${orgId}/pages/${state.pageSlug}/elements`, withXanoAuth({
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ elements: state.elements, userId: state.userId }),
@@ -37,7 +37,7 @@ export function InlineEditor() {
       if (t === 'studio:publish') {
         ;(async () => {
           try {
-            const res = await fetch(`/api/org/${orgId}/publish`, withXanoAuth({
+            const res = await fetch(`/api/orgs/${orgId}/publish`, withXanoAuth({
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ pageSlug: state.pageSlug }),
@@ -63,7 +63,7 @@ export function InlineEditor() {
   const handleSave = async () => {
     try {
       const res = await fetch(
-        `/api/org/${orgId}/pages/${state.pageSlug}/elements`,
+        `/api/orgs/${orgId}/pages/${state.pageSlug}/elements`,
         withXanoAuth({
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },

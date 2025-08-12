@@ -41,7 +41,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await fetch(`/api/org/${orgId}/settings`, withXanoAuth())
+        const res = await fetch(`/api/orgs/${orgId}/settings`, withXanoAuth())
         if (res.ok) {
           const data = await res.json()
           setSettings({ ...defaultSettings, ...data })
@@ -58,7 +58,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement
     if (settings.primaryColor) root.style.setProperty('--brand-primary', settings.primaryColor)
     if (settings.secondaryColor) root.style.setProperty('--brand-secondary', settings.secondaryColor)
-    document.body.style.fontFamily = settings.fontBody || defaultSettings.fontBody
+    document.body.style.fontFamily = settings.fontBody || defaultSettings.fontBody || 'sans-serif';
   }, [settings])
 
   return (

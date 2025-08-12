@@ -94,7 +94,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
     const load = async () => {
       if (!orgId || !state.pageSlug) return
       try {
-        const res = await fetch(`/api/org/${orgId}/pages/${state.pageSlug}/elements`, withXanoAuth())
+        const res = await fetch(`/api/orgs/${orgId}/pages/${state.pageSlug}/elements`, withXanoAuth())
         if (res.ok) {
           const data = await res.json()
           dispatch({ type: 'HYDRATE_ELEMENTS', elements: data.elements || {} })

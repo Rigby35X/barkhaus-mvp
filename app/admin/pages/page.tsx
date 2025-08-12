@@ -26,7 +26,7 @@ export default function AdminPages() {
     const load = async () => {
       setLoading(true)
       try {
-        const res = await fetch(`/api/org/${orgId}/pages`, {
+        const res = await fetch(`/api/orgs/${orgId}/pages`, {
           ...withXanoAuth(),
           cache: "no-store",
           signal: controller.signal,

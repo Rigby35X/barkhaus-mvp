@@ -50,7 +50,7 @@ export default function StudioSlugPage({ params }: { params: Promise<{ slug: str
       setPublishing(true)
       // Optional: tell iframe to save before publishing
       postToIframe({ type: 'studio:save' })
-      const res = await fetch(`/api/org/${orgId}/publish`, withXanoAuth({ method: 'POST' }))
+      const res = await fetch(`/api/orgs/${orgId}/publish`, withXanoAuth({ method: 'POST' }))
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
         throw new Error(j.error || 'Publish failed')

@@ -9,10 +9,13 @@ const settingsPath = (orgId: string) => `/orgs/${encodeURIComponent(orgId)}/sett
 
 export async function GET(_: Request, { params }: { params: { orgId: string } }) {
   try {
+    const { orgId } = params // No await needed
     const token = await getServerXanoToken()
-    const data = await xanoFetch({ group: SETTINGS_GROUP, path: settingsPath(params.orgId), token })
+    console.log({ orgId, token, path: settingsPath(orgId) })
+    const data = await xanoFetch({ group: SETTINGS_GROUP, path: settingsPath(orgId), token })
     return NextResponse.json(data)
   } catch (e: any) {
+    console.error(e)
     return NextResponse.json({ error: e.message }, { status: 500 })
   }
 }

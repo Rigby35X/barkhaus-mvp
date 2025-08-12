@@ -44,3 +44,5 @@ export function EditableText({
     </Comp>
   )
 }
+
+<EditableText id="adopt-title" as="h1" className="text-4xl font-bold" defaultText="Adopt" />

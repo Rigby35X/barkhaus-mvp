@@ -10,7 +10,7 @@ import { useOrg } from '@/components/org-provider'
 import { withXanoAuth } from '@/components/xano-auth-client'
 
 type WizardProps = {
-  onClose?: () => void
+  onCloseAction?: () => void
 }
 
 type FormState = {
@@ -43,7 +43,7 @@ const steps = [
   { key: 'contact', title: 'Contact', subtitle: 'Contact information' },
 ] as const
 
-export function BrandSetupWizard({ onClose }: WizardProps) {
+export function BrandSetupWizard({ onCloseAction }: WizardProps) {
   const { orgId } = useOrg()
   const [index, setIndex] = useState(0)
   const [saving, setSaving] = useState(false)
@@ -111,7 +111,7 @@ export function BrandSetupWizard({ onClose }: WizardProps) {
         email: form.email,
         phone: form.phone,
       }
-      const res = await fetch(`/api/org/${orgId}/settings`, withXanoAuth({
+      const res = await fetch(`/api/orgs/${orgId}/settings`, withXanoAuth({
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -119,7 +119,7 @@ export function BrandSetupWizard({ onClose }: WizardProps) {
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || 'Save failed')
       alert('Brand settings saved.')
-      onClose?.()
+      onCloseAction?.()
       // Optionally refresh to apply theming immediately
       location.reload()
     } catch (e: any) {
@@ -290,7 +290,7 @@ export function BrandSetupWizard({ onClose }: WizardProps) {
               <Button variant="outline" onClick={back} disabled={index === 0}>
                 Back
               </Button>
-              <Button variant="ghost" onClick={onClose}>
+              <Button variant="ghost" onClick={onCloseAction}>
                 Cancel
               </Button>
             </div>

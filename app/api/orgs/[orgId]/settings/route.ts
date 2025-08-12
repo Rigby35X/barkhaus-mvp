@@ -9,28 +9,35 @@ const settingsPath = (orgId: string) => `/orgs/${encodeURIComponent(orgId)}/sett
 
 export async function GET(_: Request, { params }: { params: Promise<{ orgId: string }> }) {
   try {
-    const { orgId } = await params // ✅ Await params and destructure
-    const token = await getServerXanoToken()
-    const data = await xanoFetch({ group: SETTINGS_GROUP, path: settingsPath(orgId), token })
-    return NextResponse.json(data)
+    const { orgId } = await params; // Await params as required by Next.js
+    const token = await getServerXanoToken();
+    const data = await xanoFetch({ group: SETTINGS_GROUP, path: settingsPath(orgId), token });
+    return NextResponse.json(data);
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 })
+    return NextResponse.json({ error: e.message }, { status: 500 });
   }
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ orgId: string }> }) {
   try {
-    const { orgId } = await params // ✅ Await params and destructure
-    const token = await getServerXanoToken()
-    const body = await request.json()
-    const data = await xanoFetch({
+    const { orgId } = await params; // Await params as required by Next.js
+    const token = await getServerXanoToken();
+    const body = await request.json();
+    // Save changes to Xano
+    const saveResponse = await xanoFetch({
       group: SETTINGS_GROUP,
       path: settingsPath(orgId),
       token,
       init: { method: "PUT", body: JSON.stringify(body) },
-    })
-    return NextResponse.json(data)
+    });
+    // Optionally, fetch the updated settings after save
+    const updatedData = await xanoFetch({
+      group: SETTINGS_GROUP,
+      path: settingsPath(orgId),
+      token,
+    });
+    return NextResponse.json(updatedData);
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 })
+    return NextResponse.json({ error: e.message }, { status: 500 });
   }
 }

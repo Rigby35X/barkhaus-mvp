@@ -44,7 +44,7 @@ export default function AdminSettings() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await fetch(`/api/org/${orgId}/settings`, withXanoAuth())
+        const res = await fetch(`/api/orgs/${orgId}/settings`, withXanoAuth())
         const json = await res.json()
         if (res.ok) setForm({ ...defaults, ...json })
       } catch { /* ignore */ }
@@ -55,7 +55,7 @@ export default function AdminSettings() {
   const onSave = async () => {
     setSaving(true)
     try {
-      const res = await fetch(`/api/org/${orgId}/settings`, withXanoAuth({
+      const res = await fetch(`/api/orgs/${orgId}/settings`, withXanoAuth({
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
