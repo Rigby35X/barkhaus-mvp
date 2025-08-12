@@ -20,6 +20,10 @@ export async function xanoFetch<T = any>({
   init?: RequestInit
 }): Promise<T> {
   const base = baseFor(group)
+  if (!base || base === 'undefined') {
+    throw new Error(`Xano group ${group} is not configured. Please check your environment variables.`)
+  }
+
   const url = `${base}${path}`
   const headers: Record<string, string> = {
     "Content-Type": "application/json",

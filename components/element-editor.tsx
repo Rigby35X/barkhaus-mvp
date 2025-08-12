@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useEditor } from "./editor-provider"
 import { useOrg } from "./org-provider"
 import { Button } from "@/components/ui/button"
@@ -20,26 +20,30 @@ export function ElementEditor() {
 
   if (!state.activeElement) return null
 
-  let element = state.elements[state.activeElement]
-  if (!element) {
-    // Initialize element with default values based on the element ID and type
-    const elementType =
-      document.querySelector(`[data-element-id="${state.activeElement}"]`)?.getAttribute("data-element-type") || "text"
-    element = {
-      id: state.activeElement,
-      type: elementType,
-      content: "",
-      visible: true,
-    }
-    // Initialize the element in state
-    dispatch({
-      type: "UPDATE_ELEMENT",
-      elementId: state.activeElement,
-      data: element,
-    })
-  }
-
   const elementId = state.activeElement
+  let element = state.elements[elementId]
+
+  // Initialize element if it doesn't exist
+  useEffect(() => {
+    if (!element && elementId) {
+      const elementType =
+        document.querySelector(`[data-element-id="${elementId}"]`)?.getAttribute("data-element-type") || "text"
+      const newElement = {
+        id: elementId,
+        type: elementType,
+        content: "",
+        visible: true,
+      }
+      dispatch({
+        type: "UPDATE_ELEMENT",
+        elementId,
+        data: newElement,
+      })
+    }
+  }, [elementId, element, dispatch])
+
+  // Return early if element is still being initialized
+  if (!element) return null
 
   const handleUpdate = (field: string, value: any) => {
     dispatch({

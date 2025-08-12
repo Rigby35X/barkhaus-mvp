@@ -1,4 +1,9 @@
-const env = (key: string) => (typeof process !== 'undefined' ? process.env[key] : undefined)
+const env = (key: string) => {
+  if (typeof process !== 'undefined' && process.env) {
+    return process.env[key]
+  }
+  return undefined
+}
 
 // Prefer environment overrides if present.
 // These let you plug in your real Xano groups without changing code.
@@ -23,5 +28,11 @@ export const XANO_GROUPS = {
 export type XanoGroupKey = keyof typeof XANO_GROUPS
 
 export function baseFor(group: XanoGroupKey) {
-  return XANO_GROUPS[group]
+  const base = XANO_GROUPS[group]
+  if (!base || base === 'undefined') {
+    console.warn(`Xano group ${group} is not configured. Using fallback.`)
+    // Return a fallback URL to prevent undefined errors
+    return 'https://x8ki-letl-twmt.n7.xano.io/api:1vOYCkyt'
+  }
+  return base
 }

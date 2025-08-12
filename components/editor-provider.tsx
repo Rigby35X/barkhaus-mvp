@@ -4,6 +4,7 @@ import { createContext, useContext, useReducer, useEffect, ReactNode } from 'rea
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useOrg } from '@/components/org-provider'
 import { withXanoAuth } from '@/components/xano-auth-client'
+import { DesignSettings } from '@/lib/xanoClient'
 
 interface EditorState {
   isEditing: boolean
@@ -15,9 +16,12 @@ interface EditorState {
   userId: string
   elements: Record<string, any>
   pageSlug: string
+  designSettings: DesignSettings | null
+  designSettingsLoading: boolean
+  designSettingsError: string | null
 }
 
-type EditorAction = 
+type EditorAction =
   | { type: 'TOGGLE_EDITING' }
   | { type: 'SET_MODE'; mode: 'content' | 'style' }
   | { type: 'SET_ACTIVE_ELEMENT'; elementId: string | null }
@@ -27,6 +31,9 @@ type EditorAction =
   | { type: 'SET_SESSION'; sessionId: string }
   | { type: 'SET_PAGE_SLUG'; slug: string }
   | { type: 'HYDRATE_ELEMENTS'; elements: Record<string, any> }
+  | { type: 'SET_DESIGN_SETTINGS'; settings: DesignSettings }
+  | { type: 'SET_DESIGN_SETTINGS_LOADING'; loading: boolean }
+  | { type: 'SET_DESIGN_SETTINGS_ERROR'; error: string | null }
 
 const initialState: EditorState = {
   isEditing: false,
@@ -38,6 +45,9 @@ const initialState: EditorState = {
   userId: 'user-1',
   elements: {},
   pageSlug: 'home',
+  designSettings: null,
+  designSettingsLoading: false,
+  designSettingsError: null,
 }
 
 function editorReducer(state: EditorState, action: EditorAction): EditorState {
@@ -67,6 +77,12 @@ function editorReducer(state: EditorState, action: EditorAction): EditorState {
       return { ...state, pageSlug: action.slug }
     case 'HYDRATE_ELEMENTS':
       return { ...state, elements: { ...action.elements } }
+    case 'SET_DESIGN_SETTINGS':
+      return { ...state, designSettings: action.settings }
+    case 'SET_DESIGN_SETTINGS_LOADING':
+      return { ...state, designSettingsLoading: action.loading }
+    case 'SET_DESIGN_SETTINGS_ERROR':
+      return { ...state, designSettingsError: action.error }
     default:
       return state
   }
@@ -92,7 +108,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const load = async () => {
-      if (!orgId || !state.pageSlug) return
+      if (!orgId || !state.pageSlug || typeof window === 'undefined') return
       try {
         const res = await fetch(`/api/orgs/${orgId}/pages/${state.pageSlug}/elements`, withXanoAuth())
         if (res.ok) {
@@ -103,6 +119,35 @@ export function EditorProvider({ children }: { children: ReactNode }) {
     }
     load()
   }, [orgId, state.pageSlug])
+
+  // Load design settings
+  useEffect(() => {
+    const loadDesignSettings = async () => {
+      if (!orgId || typeof window === 'undefined') return
+
+      dispatch({ type: 'SET_DESIGN_SETTINGS_LOADING', loading: true })
+      dispatch({ type: 'SET_DESIGN_SETTINGS_ERROR', error: null })
+
+      try {
+        const res = await fetch(`/api/orgs/${orgId}/design-settings`, withXanoAuth())
+        if (res.ok) {
+          const settings = await res.json()
+          dispatch({ type: 'SET_DESIGN_SETTINGS', settings })
+        } else {
+          throw new Error('Failed to load design settings')
+        }
+      } catch (error) {
+        dispatch({
+          type: 'SET_DESIGN_SETTINGS_ERROR',
+          error: error instanceof Error ? error.message : 'Failed to load design settings'
+        })
+      } finally {
+        dispatch({ type: 'SET_DESIGN_SETTINGS_LOADING', loading: false })
+      }
+    }
+
+    loadDesignSettings()
+  }, [orgId])
 
   useEffect(() => {
     const editParam = searchParams.get('edit')

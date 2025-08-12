@@ -25,8 +25,8 @@ import { useOrg } from '@/components/org-provider'
 
 const items = [
   { slug: 'home', label: 'Dashboard', icon: LayoutDashboard, href: '/studio/home', type: 'page' },
-  { slug: 'animals', label: 'Pets', icon: Dog, href: '/studio/animals', type: 'page' },
-  { slug: 'applications', label: 'Applications', icon: FolderKanban, href: '/studio/applications', type: 'page' },
+  { slug: 'animals', label: 'Pets', icon: Dog, href: '/admin/animals', type: 'admin' },
+  { slug: 'applications', label: 'Applications', icon: FolderKanban, href: '/applications', type: 'external' },
   { slug: 'campaigns', label: 'Campaigns', icon: Megaphone, href: '/admin', type: 'admin' },
   { slug: 'inbox', label: 'Inbox', icon: Inbox, href: '/admin', type: 'admin' },
   { slug: 'communications', label: 'Communications', icon: Megaphone, href: '/admin', type: 'admin' },

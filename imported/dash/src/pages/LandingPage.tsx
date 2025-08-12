@@ -1,10 +1,8 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
 import { Heart, Users, DollarSign, MessageSquare, Shield, Zap, Globe, Award, ArrowRight, Star, CheckCircle, Play, Calendar, MapPin, Phone, Mail } from 'lucide-react';
 
 const LandingPage: React.FC = () => {
-  const navigate = useNavigate();
-
   const features = [
     {
       icon: Heart,
@@ -83,10 +81,10 @@ const LandingPage: React.FC = () => {
               <a href="#contact" className="text-gray-700 hover:text-primary-600 font-medium transition-colors">Contact</a>
             </nav>
             <div className="flex items-center space-x-4">
-              <Link to="/login" className="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+              <Link href="/login" className="text-gray-700 hover:text-primary-600 font-medium transition-colors">
                 Sign In
               </Link>
-              <Link to="/register" className="bg-primary-600 text-white px-6 py-2 rounded-full font-medium hover:bg-primary-700 transition-colors">
+              <Link href="/register" className="bg-primary-600 text-white px-6 py-2 rounded-full font-medium hover:bg-primary-700 transition-colors">
                 Start Free Trial
               </Link>
             </div>
@@ -112,7 +110,7 @@ const LandingPage: React.FC = () => {
                 Streamline operations, increase adoptions, and save more lives with our all-in-one platform designed specifically for animal rescue organizations.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
-                <Link to="/register" className="bg-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-primary-700 transition-colors inline-flex items-center justify-center">
+                <Link href="/register" className="bg-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-primary-700 transition-colors inline-flex items-center justify-center">
                   Start Free Trial
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
@@ -410,7 +408,7 @@ const LandingPage: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/register" className="bg-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-primary-700 transition-colors inline-flex items-center justify-center">
+                <Link href="/register" className="bg-primary-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-primary-700 transition-colors inline-flex items-center justify-center">
                   Start Free Trial
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>

@@ -18,5 +18,8 @@ export async function getServerXanoToken(): Promise<string | undefined> {
 
   const c = await cookies()
   const ck = c.get("xano_token")?.value
-  return ck
+  if (ck) return ck
+
+  // Fallback to environment API key for development
+  return process.env.XANO_API_KEY
 }

@@ -40,6 +40,8 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const load = async () => {
+      if (typeof window === 'undefined') return
+
       try {
         const res = await fetch(`/api/orgs/${orgId}/settings`, withXanoAuth())
         if (res.ok) {

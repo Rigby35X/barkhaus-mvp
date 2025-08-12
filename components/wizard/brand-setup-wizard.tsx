@@ -303,9 +303,7 @@ export function BrandSetupWizard({ onCloseAction }: WizardProps) {
             )}
           </div>
 
-          <div className="mt-4">
-            <img src="/images/wizard-example.png" alt="Wizard reference" className="rounded-md border" />
-          </div>
+        
         </CardContent>
       </Card>
     </div>
